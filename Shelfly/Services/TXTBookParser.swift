@@ -58,7 +58,7 @@ enum TXTBookParser {
         if hasUTF16ByteOrderMark(sample), encodingOverride == nil {
             throw TXTImportError.unsupportedEncoding
         }
-        var encoding = encodingOverride ?? (try detectEncoding(in: sample))
+        var encoding = try encodingOverride ?? detectEncoding(in: sample)
         try handle.seek(toOffset: 0)
 
         var pending = Data()

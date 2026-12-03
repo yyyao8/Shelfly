@@ -1,6 +1,7 @@
 import RealityKit
 import SwiftUI
 import UIKit
+import Combine
 
 struct ShelfSceneView: UIViewRepresentable {
     let books: [Book]
@@ -34,6 +35,7 @@ struct ShelfSceneView: UIViewRepresentable {
         private var entities: [UUID: Entity] = [:]
         private var frontCovers: [UUID: ModelEntity] = [:]
         private var coverPaths: [UUID: String] = [:]
+        private var textureLoadCancellables: [UUID: AnyCancellable] = [:]
         private var shelfBack: ModelEntity?
         private var shelfBoards: [ModelEntity] = []
         private var shelfRowCount = 0
@@ -53,6 +55,8 @@ struct ShelfSceneView: UIViewRepresentable {
                 entities.removeValue(forKey: id)?.removeFromParent()
                 frontCovers[id] = nil
                 coverPaths[id] = nil
+                textureLoadCancellables[id]?.cancel()
+                textureLoadCancellables[id] = nil
             }
             for (index, book) in books.enumerated() {
                 if entities[book.id] == nil {
@@ -103,13 +107,21 @@ struct ShelfSceneView: UIViewRepresentable {
             guard let path, let front = frontCovers[id] else { return }
             let url = CoverImageService().absoluteURL(for: path)
             guard FileManager.default.fileExists(atPath: url.path) else { return }
-            Task { @MainActor [weak self, weak front] in
-                guard let texture = try? await TextureResource(contentsOf: url, withName: "shelf-cover-\(id.uuidString)"),
-                      let self, let front, self.frontCovers[id] === front else { return }
-                var material = SimpleMaterial(color: .white, isMetallic: false)
-                material.color = .init(tint: .white, texture: MaterialParameters.Texture(texture))
-                front.model?.materials = [material]
-            }
+            textureLoadCancellables[id]?.cancel()
+            textureLoadCancellables[id] = TextureResource.loadAsync(
+                contentsOf: url,
+                withName: "shelf-cover-\(id.uuidString)"
+            ).sink(
+                receiveCompletion: { _ in },
+                receiveValue: { [weak self, weak front] texture in
+                    Task { @MainActor in
+                        guard let self, let front, self.frontCovers[id] === front else { return }
+                        var material = SimpleMaterial(color: .white, isMetallic: false)
+                        material.color = .init(tint: .white, texture: MaterialParameters.Texture(texture))
+                        front.model?.materials = [material]
+                    }
+                }
+            )
         }
 
         @objc func didTap(_ gesture: UITapGestureRecognizer) {
