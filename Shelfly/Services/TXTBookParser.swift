@@ -9,6 +9,25 @@ enum TXTStringEncoding {
     )
 }
 
+enum TXTTextEncoding: String, CaseIterable, Codable, Sendable {
+    case utf8
+    case gb18030
+
+    var stringEncoding: String.Encoding {
+        switch self {
+        case .utf8: .utf8
+        case .gb18030: TXTStringEncoding.gb18030
+        }
+    }
+
+    var displayName: String {
+        switch self {
+        case .utf8: "UTF-8"
+        case .gb18030: "GB18030 / GBK"
+        }
+    }
+}
+
 struct TXTChapterIndex: Sendable {
     let index: Int
     let title: String
@@ -18,21 +37,10 @@ struct TXTChapterIndex: Sendable {
 struct ParsedTXTBook: Sendable {
     let wordCount: Int
     let chapters: [TXTChapterIndex]
+    let encoding: TXTTextEncoding
 }
 
 enum TXTBookParser {
-    private enum Encoding: Equatable {
-        case utf8
-        case gb18030
-
-        var stringEncoding: String.Encoding {
-            switch self {
-            case .utf8: .utf8
-            case .gb18030: TXTStringEncoding.gb18030
-            }
-        }
-    }
-
     private static let chunkSize = 64 * 1024
     private static let chineseChapterPattern = try! NSRegularExpression(
         pattern: #"^第[0-9０-９〇零一二三四五六七八九十百千万两]+[章节卷回集部篇].*$"#
@@ -42,15 +50,15 @@ enum TXTBookParser {
         options: [.caseInsensitive]
     )
 
-    static func parse(fileURL: URL) throws -> ParsedTXTBook {
+    static func parse(fileURL: URL, encodingOverride: TXTTextEncoding? = nil) throws -> ParsedTXTBook {
         let handle = try FileHandle(forReadingFrom: fileURL)
         defer { try? handle.close() }
 
         let sample = try handle.read(upToCount: chunkSize) ?? Data()
-        if hasUTF16ByteOrderMark(sample) {
+        if hasUTF16ByteOrderMark(sample), encodingOverride == nil {
             throw TXTImportError.unsupportedEncoding
         }
-        var encoding = try detectEncoding(in: sample)
+        var encoding = encodingOverride ?? (try detectEncoding(in: sample))
         try handle.seek(toOffset: 0)
 
         var pending = Data()
@@ -68,6 +76,8 @@ enum TXTBookParser {
             if let encoding,
                let decoded = String(data: content, encoding: encoding.stringEncoding) {
                 decodedLine = decoded
+            } else if encodingOverride != nil {
+                throw TXTImportError.unsupportedEncoding
             } else if !hasNonASCII,
                       let decoded = String(data: content, encoding: .utf8) {
                 decodedLine = decoded
@@ -118,17 +128,21 @@ enum TXTBookParser {
         if chapters.isEmpty {
             chapters = [TXTChapterIndex(index: 0, title: "正文", byteOffset: 0)]
         }
-        return ParsedTXTBook(wordCount: wordCount, chapters: chapters)
+        return ParsedTXTBook(
+            wordCount: wordCount,
+            chapters: chapters,
+            encoding: encoding ?? .utf8
+        )
     }
 
-    private static func detectEncoding(in sample: Data) throws -> Encoding? {
+    private static func detectEncoding(in sample: Data) throws -> TXTTextEncoding? {
         guard sample.contains(where: { $0 > 0x7F }) else {
             return nil
         }
-        if canDecode(sample, using: .utf8) {
+        if canDecode(sample, using: TXTTextEncoding.utf8.stringEncoding) {
             return .utf8
         }
-        if canDecode(sample, using: TXTStringEncoding.gb18030) {
+        if canDecode(sample, using: TXTTextEncoding.gb18030.stringEncoding) {
             return .gb18030
         }
         throw TXTImportError.unsupportedEncoding
@@ -172,4 +186,3 @@ enum TXTImportError: LocalizedError, Equatable {
         }
     }
 }
-

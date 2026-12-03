@@ -62,6 +62,25 @@ final class TXTBookParserTests: XCTestCase {
         }
     }
 
+    func testManualEncodingOverrideIsPersistedForASCIIOnlyFile() throws {
+        let (fileURL, directory) = try makeTXTFile(Data("Plain ASCII text".utf8))
+        defer { try? FileManager.default.removeItem(at: directory) }
+
+        let parsed = try TXTBookParser.parse(fileURL: fileURL, encodingOverride: .gb18030)
+
+        XCTAssertEqual(parsed.encoding, .gb18030)
+        XCTAssertEqual(parsed.wordCount, 14)
+    }
+
+    func testRejectsUnsupportedUTF16TextFile() throws {
+        let (fileURL, directory) = try makeTXTFile(Data([0xFF, 0xFE, 0x41, 0x00]))
+        defer { try? FileManager.default.removeItem(at: directory) }
+
+        XCTAssertThrowsError(try TXTBookParser.parse(fileURL: fileURL)) { error in
+            XCTAssertEqual(error as? TXTImportError, .unsupportedEncoding)
+        }
+    }
+
     private func makeTXTFile(_ contents: Data) throws -> (URL, URL) {
         let directory = FileManager.default.temporaryDirectory
             .appendingPathComponent(UUID().uuidString, isDirectory: true)
@@ -74,4 +93,3 @@ final class TXTBookParserTests: XCTestCase {
         return (fileURL, directory)
     }
 }
-

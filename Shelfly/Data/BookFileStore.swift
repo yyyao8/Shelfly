@@ -37,10 +37,16 @@ struct BookFileStore {
         booksDirectory.appendingPathComponent("\(bookID.uuidString).txt")
     }
 
+    func url(forRelativePath relativePath: String) throws -> URL {
+        guard !relativePath.contains(".."), !relativePath.hasPrefix("/") else {
+            throw CocoaError(.fileReadInvalidFileName)
+        }
+        return booksDirectory.appendingPathComponent(relativePath)
+    }
+
     func removeTXT(for bookID: UUID) throws {
         let url = fileURL(for: bookID)
         guard fileManager.fileExists(atPath: url.path) else { return }
         try fileManager.removeItem(at: url)
     }
 }
-

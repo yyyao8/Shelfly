@@ -1,30 +1,29 @@
 import SwiftUI
 
 struct RootTabView: View {
+    @State private var selectedTab = 0
+    @State private var selectedBookID: UUID?
+
     var body: some View {
-        TabView {
+        TabView(selection: $selectedTab) {
             NavigationStack {
-                LibraryView()
+                LibraryView(selectedBookID: $selectedBookID, selectedTab: $selectedTab)
             }
-            .tabItem {
-                Label("书架", systemImage: "books.vertical")
-            }
+            .tabItem { Label("书架", systemImage: "books.vertical") }
+            .tag(0)
 
             NavigationStack {
-                ReaderPlaceholderView()
+                ReaderView(selectedBookID: $selectedBookID)
             }
-            .tabItem {
-                Label("阅读", systemImage: "book")
-            }
+            .tabItem { Label("阅读", systemImage: "book") }
+            .tag(1)
 
             NavigationStack {
-                ProfilePlaceholderView()
+                ProfileView()
             }
-            .tabItem {
-                Label("我的", systemImage: "person.crop.circle")
-            }
+            .tabItem { Label("我的", systemImage: "person.crop.circle") }
+            .tag(2)
         }
         .tint(.brown)
     }
 }
-

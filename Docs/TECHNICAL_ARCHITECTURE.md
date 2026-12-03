@@ -35,6 +35,7 @@ Tests/            单元测试（解析、编码识别、进度计算等纯逻�
   - Chapter：id、bookID、标题、在文件中的位置（字节/字符偏移）、序号。
   - ReadingProgress：bookID、章节序号、章节内偏移、更新时间。
   - ReadingStats：日期、阅读时长累计（按天聚合）。
+- Book 另存选定的 TXT 编码标识；Reader 根据索引逐章从 FileHandle 读取原始字节，不将整本小说放入 SwiftData。
 - **封面图**：文件存储，路径记在 Book 上；自动生成封面由 Services 的封面生成器产出。
 
 ## 4. 关键流程
@@ -57,11 +58,19 @@ Tests/            单元测试（解析、编码识别、进度计算等纯逻�
 - RealityKit 场景：木质书架实体 + 每本书一个立体实体（封面/书脊/书页三部分材质）。
 - 场景只读 SwiftData 的书籍列表构建；书籍增删改后增量更新实体，不整场重建。
 - 3D 与 Reader 解耦：进入 Reader 时可释放 3D 资源，保证阅读流畅与内存。
+- 当前使用 `ARView(cameraMode: .nonAR)` 与 `MeshResource.generateBox` 在本地生成木架和书籍实体；选中通过 RealityKit 碰撞命中回传书籍 ID。
+- 自动封面和用户封面以 JPEG 存放在 Application Support/Shelfly/Covers，书架与列表读取本地封面。
 
-### 4.4 备份与恢复
+### 4.4 阅读设置、历史与统计
 
-- 备份：把 Books 目录、封面与 SwiftData 导出数据打包为一个本地备份文件（用户自选保存位置）。
-- 恢复：校验备份结构后整体还原，恢复前二次确认并提示会覆盖当前数据。
+- 阅读设置通过 UserDefaults 的 `reader.*` 键在阅读器和个人中心间共享，不保存进书籍正文。
+- ReadingProgress 保存书籍 ID、章节序号、章节内字符偏移与更新时间；滚动页位置变化后节流写入，应用进入后台或退出阅读时再保存。
+- 阅读时长以本地日历日聚合至 ReadingStats；阅读器每分钟保存一次活动时长。
+
+### 4.5 备份与恢复
+
+- 备份：将 TXT、封面、书籍/章节/进度/统计元数据和阅读设置写入单文件 TAR；文件经系统分享面板由用户保存到本地位置，应用本身不上传数据。
+- 恢复：仅解包 manifest.json、Books/ 和 Covers/ 项，拒绝绝对路径和 `..`，核对版本与每本书文件；确认后先暂存旧文件，再替换文件和 SwiftData 记录，失败时回滚目录。
 
 ## 5. 构建与验证
 
@@ -69,4 +78,4 @@ Tests/            单元测试（解析、编码识别、进度计算等纯逻�
 - Xcode 工程：由根目录 `Project.yml` 使用 XcodeGen 生成，避免手工维护重复的工程配置。
 - 云端构建：GitHub Actions 的 macOS runner 生成 Xcode 工程、编译 iOS 模拟器目标并运行单元测试；发布安装包另行配置签名。
 - 真机测试：iPhone 18 Pro 安装测试为准，模拟器只作辅助。
-
+- 单元测试覆盖 TXT 编码/章节索引、章节字节范围、文件存储和备份归档结构；真实设备测试仍需实体 iPhone。

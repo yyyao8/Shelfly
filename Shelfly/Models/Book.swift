@@ -14,6 +14,7 @@ final class Book {
     var lastReadAt: Date?
     var category: String
     var sortOrder: Int
+    var textEncoding: String = "utf8"
 
     init(
         id: UUID = UUID(),
@@ -26,7 +27,8 @@ final class Book {
         importedAt: Date = .now,
         lastReadAt: Date? = nil,
         category: String = "未分类",
-        sortOrder: Int = 0
+        sortOrder: Int = 0,
+        textEncoding: String = TXTTextEncoding.utf8.rawValue
     ) {
         self.id = id
         self.title = title
@@ -39,6 +41,6 @@ final class Book {
         self.lastReadAt = lastReadAt
         self.category = category
         self.sortOrder = sortOrder
+        self.textEncoding = textEncoding
     }
 }
-
