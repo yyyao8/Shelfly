@@ -86,7 +86,19 @@ enum LocalBackupError: LocalizedError {
 }
 
 struct LocalBackupService {
-    private let fileManager = FileManager.default
+    private let fileManager: FileManager
+    private let booksDirectory: URL?
+    private let coversDirectory: URL?
+
+    init(
+        booksDirectory: URL? = nil,
+        coversDirectory: URL? = nil,
+        fileManager: FileManager = .default
+    ) {
+        self.booksDirectory = booksDirectory
+        self.coversDirectory = coversDirectory
+        self.fileManager = fileManager
+    }
 
     func makeBackup(manifest: LocalBackupManifest, to destination: URL) throws {
         let access = destination.startAccessingSecurityScopedResource()
@@ -97,8 +109,8 @@ struct LocalBackupService {
         let manifestData = try JSONEncoder().encode(manifest)
         try writeEntry(name: "manifest.json", data: manifestData, to: output)
 
-        let bookStore = BookFileStore()
-        let coverStore = CoverImageService()
+        let bookStore = BookFileStore(booksDirectory: booksDirectory, fileManager: fileManager)
+        let coverStore = CoverImageService(root: coversDirectory)
         for book in manifest.books {
             try Self.validateFilename(book.relativeFilePath)
             let bookURL = try bookStore.url(forRelativePath: book.relativeFilePath)

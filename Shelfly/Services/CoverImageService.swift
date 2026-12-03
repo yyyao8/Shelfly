@@ -48,9 +48,7 @@ struct CoverImageService {
     }
 
     func absoluteURL(for relativePath: String) -> URL {
-        FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-            .appendingPathComponent("Shelfly", isDirectory: true)
-            .appendingPathComponent(relativePath)
+        root.deletingLastPathComponent().appendingPathComponent(relativePath)
     }
 
     func replaceCover(from source: URL, bookID: UUID) throws -> String {
