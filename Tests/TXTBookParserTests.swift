@@ -45,8 +45,9 @@ final class TXTBookParserTests: XCTestCase {
 
         let parsed = try TXTBookParser.parse(fileURL: fileURL)
 
-        let expectedWordCount = 64 * 1024
-            + content.replacingOccurrences(of: "\n", with: "").count
+        let expectedWordCount = 64 * 1024 + content.unicodeScalars.filter {
+            !CharacterSet.whitespacesAndNewlines.contains($0)
+        }.count
         XCTAssertEqual(parsed.wordCount, expectedWordCount)
         XCTAssertEqual(parsed.chapters.first?.title, "第一章 正文")
         XCTAssertEqual(parsed.chapters.first?.byteOffset, 64 * 1024 + 1)
