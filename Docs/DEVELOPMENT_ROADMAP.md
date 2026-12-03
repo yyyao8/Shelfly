@@ -5,10 +5,10 @@
 ## 第一阶段：项目基础架构
 
 - [ ] 建立仓库与文档（README、AGENTS.md、本 Docs）— 2026-12-03 已完成
-- [ ] 搭建 Swift 项目骨架：App 入口、根导航（三区域：Library / Reader / Profile 占位）
-- [ ] 落地目录结构（App / Models / Features / Components / Services / Data / Resources）
-- [ ] SwiftData 容器与文件存储封装（Data 层）
-- [ ] 接入 GitHub Actions 云端构建，跑通空项目编译
+- [x] 搭建 Swift 项目骨架：App 入口、根导航（三区域：Library / Reader / Profile 占位）— 2026-12-03
+- [x] 落地目录结构（App / Models / Features / Components / Services / Data / Resources）— 2026-12-03（首批模块）
+- [x] SwiftData 容器与文件存储封装（Data 层）— 2026-12-03
+- [ ] 接入 GitHub Actions 云端构建，跑通空项目编译与单元测试
 
 ## 第二阶段：TXT 导入和阅读器
 
@@ -41,3 +41,4 @@
 - [ ] iPhone 18 Pro 真机完整测试
 - [ ] 边界情况：损坏文件、异常编码、无章节 TXT
 - [ ] 发布前检查清单与版本记录
+

@@ -66,5 +66,7 @@ Tests/            单元测试（解析、编码识别、进度计算等纯逻�
 ## 5. 构建与验证
 
 - 代码托管：GitHub（本仓库），默认分支 main。
-- 云端构建：GitHub Actions 的 macOS  runner 编译检查、跑测试、产出 iOS 安装包。
+- Xcode 工程：由根目录 `Project.yml` 使用 XcodeGen 生成，避免手工维护重复的工程配置。
+- 云端构建：GitHub Actions 的 macOS runner 生成 Xcode 工程、编译 iOS 模拟器目标并运行单元测试；发布安装包另行配置签名。
 - 真机测试：iPhone 18 Pro 安装测试为准，模拟器只作辅助。
+

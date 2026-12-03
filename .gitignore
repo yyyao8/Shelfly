@@ -19,7 +19,6 @@ DerivedData/
 Packages/
 Package.pins
 Package.resolved
-*.xcodeproj
 
 # macOS
 .DS_Store
@@ -31,3 +30,4 @@ Package.resolved
 timeline.xctimeline
 playground.xcworkspace
 .swiftpm/
+

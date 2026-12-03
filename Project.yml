@@ -1,0 +1,49 @@
+name: Shelfly
+
+options:
+  deploymentTarget:
+    iOS: "17.0"
+  bundleIdPrefix: com.yyyao8
+  createIntermediateGroups: true
+
+targets:
+  Shelfly:
+    type: application
+    platform: iOS
+    sources:
+      - path: Shelfly
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.yyyao8.shelfly
+        PRODUCT_NAME: Shelfly
+        SWIFT_VERSION: "5.0"
+        TARGETED_DEVICE_FAMILY: "1"
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
+        CODE_SIGNING_ALLOWED: NO
+
+  ShelflyTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: Tests
+    dependencies:
+      - target: Shelfly
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.yyyao8.shelfly.tests
+        SWIFT_VERSION: "5.0"
+        GENERATE_INFOPLIST_FILE: YES
+        CODE_SIGNING_ALLOWED: NO
+
+schemes:
+  Shelfly:
+    build:
+      targets:
+        Shelfly: all
+        ShelflyTests: [test]
+    test:
+      targets:
+        - ShelflyTests
+
