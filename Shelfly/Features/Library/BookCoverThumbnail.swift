@@ -21,7 +21,7 @@ struct BookCoverThumbnail: View {
 
     private var placeholder: some View {
         ZStack {
-            Color.brown.gradient
+            Color.brown
             Text(book.title.prefix(2)).font(.caption.bold()).foregroundStyle(.white).multilineTextAlignment(.center)
         }
     }

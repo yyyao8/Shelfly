@@ -22,7 +22,7 @@ struct BackupRestoreView: View {
                 Text("备份包含 TXT 原文、封面、书籍信息、章节目录、阅读进度、阅读统计和阅读设置。文件只会保存到你选择的位置。")
                     .font(.footnote).foregroundStyle(.secondary)
                 if let backupURL {
-                    ShareLink(item: LocalBackupTransfer(url: backupURL)) {
+                    ShareLink(item: backupURL) {
                         Label("保存或分享备份文件", systemImage: "square.and.arrow.up")
                     }
                 } else {
@@ -180,14 +180,5 @@ struct BackupRestoreView: View {
     private func show(_ text: String) {
         message = text
         showMessage = true
-    }
-}
-
-private struct LocalBackupTransfer: Transferable {
-    let url: URL
-    static var transferRepresentation: some TransferRepresentation {
-        FileRepresentation(exportedContentType: .data) { backup in
-            SentTransferredFile(backup.url)
-        }
     }
 }
