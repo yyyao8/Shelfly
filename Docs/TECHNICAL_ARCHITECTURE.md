@@ -76,6 +76,7 @@ Tests/            单元测试（解析、编码识别、进度计算等纯逻�
 
 - 代码托管：GitHub（本仓库），默认分支 main。
 - Xcode 工程：由根目录 `Project.yml` 使用 XcodeGen 生成，避免手工维护重复的工程配置。
-- 云端构建：GitHub Actions 的 macOS runner 生成 Xcode 工程、编译 iOS 模拟器目标并运行单元测试；发布安装包另行配置签名。
+- 真机开发：工程默认允许 Xcode 自动签名；连接设备的 Mac 在 Xcode 中选择 Apple Account/Development Team。
+- 云端构建：GitHub Actions 的 macOS runner 生成 Xcode 工程、编译 iOS 模拟器目标并运行单元测试，命令显式传入 `CODE_SIGNING_ALLOWED=NO`，不需要签名凭据。
 - 真机测试：iPhone 18 Pro 安装测试为准，模拟器只作辅助。
 - 单元测试覆盖 TXT 编码/章节索引、章节字节范围、文件存储和备份归档结构；真实设备测试仍需实体 iPhone。

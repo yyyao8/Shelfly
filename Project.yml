@@ -21,7 +21,6 @@ targets:
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
         INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
-        CODE_SIGNING_ALLOWED: NO
 
   ShelflyTests:
     type: bundle.unit-test
@@ -35,7 +34,6 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: com.yyyao8.shelfly.tests
         SWIFT_VERSION: "5.0"
         GENERATE_INFOPLIST_FILE: YES
-        CODE_SIGNING_ALLOWED: NO
 
 schemes:
   Shelfly:
@@ -46,4 +44,3 @@ schemes:
     test:
       targets:
         - ShelflyTests
-
