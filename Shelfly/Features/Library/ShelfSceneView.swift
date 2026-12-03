@@ -13,7 +13,7 @@ struct ShelfSceneView: UIViewRepresentable {
         view.environment.background = .color(UIColor(red: 0.91, green: 0.87, blue: 0.80, alpha: 1))
         let anchor = AnchorEntity(world: .zero)
         context.coordinator.anchor = anchor
-        addWoodShelf(to: anchor)
+        context.coordinator.buildShelf()
         view.scene.addAnchor(anchor)
         let tap = UITapGestureRecognizer(target: context.coordinator, action: #selector(Coordinator.didTap(_:)))
         view.addGestureRecognizer(tap)
@@ -27,18 +27,6 @@ struct ShelfSceneView: UIViewRepresentable {
         context.coordinator.updateBooks(books)
     }
 
-    private func addWoodShelf(to anchor: AnchorEntity) {
-        let wood = SimpleMaterial(color: UIColor(red: 0.36, green: 0.23, blue: 0.15, alpha: 1), isMetallic: false)
-        let back = ModelEntity(mesh: .generateBox(size: [1.8, 1.8, 0.07]), materials: [wood])
-        back.position = [0, 0.28, -0.24]
-        anchor.addChild(back)
-        for y: Float in [-0.48, 0.08, 0.64] {
-            let shelf = ModelEntity(mesh: .generateBox(size: [1.9, 0.075, 0.46]), materials: [wood])
-            shelf.position = [0, y, 0]
-            anchor.addChild(shelf)
-        }
-    }
-
     @MainActor final class Coordinator: NSObject {
         weak var view: ARView?
         var anchor: AnchorEntity?
@@ -46,11 +34,19 @@ struct ShelfSceneView: UIViewRepresentable {
         private var entities: [UUID: Entity] = [:]
         private var frontCovers: [UUID: ModelEntity] = [:]
         private var coverPaths: [UUID: String] = [:]
+        private var shelfBack: ModelEntity?
+        private var shelfBoards: [ModelEntity] = []
+        private var shelfRowCount = 0
 
         init(onSelect: @escaping (UUID) -> Void) { self.onSelect = onSelect }
 
+        func buildShelf() {
+            updateShelf(rows: 3)
+        }
+
         func updateBooks(_ books: [Book]) {
             guard let anchor else { return }
+            updateShelf(rows: max(3, (books.count + 11) / 12))
             let incomingIDs = Set(books.map(\.id))
             let removedIDs = entities.keys.filter { !incomingIDs.contains($0) }
             for id in removedIDs {
@@ -70,6 +66,36 @@ struct ShelfSceneView: UIViewRepresentable {
                     coverPaths[book.id] = path
                     loadCover(for: book.id, path: book.coverPath)
                 }
+            }
+        }
+
+        private func updateShelf(rows: Int) {
+            guard let anchor else { return }
+            let rows = max(3, rows)
+            let wood = SimpleMaterial(color: UIColor(red: 0.36, green: 0.23, blue: 0.15, alpha: 1), isMetallic: false)
+            if shelfBack == nil {
+                let back = ModelEntity(mesh: .generateBox(size: [1.8, 1.8, 0.07]), materials: [wood])
+                anchor.addChild(back)
+                shelfBack = back
+            }
+            if shelfRowCount != rows, let back = shelfBack {
+                let height = Float(rows) * 0.56 + 0.12
+                if var model = back.model {
+                    model.mesh = .generateBox(size: [1.8, height, 0.07])
+                    back.model = model
+                }
+                back.position = [0, Float(rows) * 0.28 - 0.56, -0.24]
+                shelfRowCount = rows
+            }
+            while shelfBoards.count < rows {
+                let row = shelfBoards.count
+                let board = ModelEntity(mesh: .generateBox(size: [1.9, 0.075, 0.46]), materials: [wood])
+                board.position = [0, -0.48 + Float(row) * 0.56, 0]
+                anchor.addChild(board)
+                shelfBoards.append(board)
+            }
+            while shelfBoards.count > rows {
+                shelfBoards.removeLast().removeFromParent()
             }
         }
 
