@@ -2,7 +2,7 @@ import SwiftData
 
 enum ModelContainerFactory {
     static func make() throws -> ModelContainer {
-        let schema = Schema([Book.self])
+        let schema = Schema([Book.self, Chapter.self])
         let configuration = ModelConfiguration(
             schema: schema,
             isStoredInMemoryOnly: false
