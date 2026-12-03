@@ -28,7 +28,7 @@ enum TXTBookParser {
         var stringEncoding: String.Encoding {
             switch self {
             case .utf8: .utf8
-            case .gb18030: .gb_18030_2000
+            case .gb18030: TXTStringEncoding.gb18030
             }
         }
     }
