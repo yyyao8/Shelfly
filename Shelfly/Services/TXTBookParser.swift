@@ -1,4 +1,13 @@
 import Foundation
+import CoreFoundation
+
+enum TXTStringEncoding {
+    static let gb18030 = String.Encoding(
+        rawValue: CFStringConvertEncodingToNSStringEncoding(
+            CFStringEncoding(CFStringEncodings.GB_18030_2000.rawValue)
+        )
+    )
+}
 
 struct TXTChapterIndex: Sendable {
     let index: Int
@@ -55,21 +64,21 @@ enum TXTBookParser {
                 content.removeLast()
             }
             let hasNonASCII = content.contains { $0 > 0x7F }
-            let line: String
+            let decodedLine: String
             if let encoding,
                let decoded = String(data: content, encoding: encoding.stringEncoding) {
-                line = decoded
+                decodedLine = decoded
             } else if !hasNonASCII,
                       let decoded = String(data: content, encoding: .utf8) {
-                line = decoded
+                decodedLine = decoded
             } else if let detected = try detectEncoding(in: content),
                       let decoded = String(data: content, encoding: detected.stringEncoding) {
                 encoding = detected
-                line = decoded
+                decodedLine = decoded
             } else {
                 throw TXTImportError.unsupportedEncoding
             }
-            var line = line
+            var line = decodedLine
             if line.hasPrefix("\u{FEFF}") {
                 line.removeFirst()
             }
@@ -119,7 +128,7 @@ enum TXTBookParser {
         if canDecode(sample, using: .utf8) {
             return .utf8
         }
-        if canDecode(sample, using: .gb_18030_2000) {
+        if canDecode(sample, using: TXTStringEncoding.gb18030) {
             return .gb18030
         }
         throw TXTImportError.unsupportedEncoding

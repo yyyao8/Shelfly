@@ -22,7 +22,7 @@ final class TXTBookParserTests: XCTestCase {
 
     func testParsesGB18030AndCreatesFallbackChapter() throws {
         let content = "只有正文，没有章节标题"
-        let data = try XCTUnwrap(content.data(using: .gb_18030_2000))
+        let data = try XCTUnwrap(content.data(using: TXTStringEncoding.gb18030))
         let (fileURL, directory) = try makeTXTFile(data)
         defer { try? FileManager.default.removeItem(at: directory) }
 
@@ -36,7 +36,7 @@ final class TXTBookParserTests: XCTestCase {
 
     func testFindsGB18030AfterAnASCIIOnlyPrefix() throws {
         let content = "第一章 正文\n潮起潮落"
-        let gb18030 = try XCTUnwrap(content.data(using: .gb_18030_2000))
+        let gb18030 = try XCTUnwrap(content.data(using: TXTStringEncoding.gb18030))
         var data = Data(String(repeating: "x", count: 64 * 1024).utf8)
         data.append(0x0A)
         data.append(gb18030)
