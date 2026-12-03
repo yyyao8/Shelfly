@@ -5,7 +5,7 @@ import SwiftData
 final class ReadingStats {
     @Attribute(.unique) var dayKey: String
     var durationSeconds: Int = 0
-    var updatedAt: Date = .now
+    var updatedAt: Date = Date.now
 
     init(dayKey: String, durationSeconds: Int = 0, updatedAt: Date = .now) {
         self.dayKey = dayKey

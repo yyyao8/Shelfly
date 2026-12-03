@@ -22,6 +22,8 @@ struct ReaderView: View {
     @State private var showingSettings = false
     @State private var showingControls = true
     @State private var sessionStartedAt: Date?
+    @State private var activeBookID: UUID?
+    @AppStorage("reader.serifFont") private var serifFont = false
 
     private var book: Book? { books.first { $0.id == selectedBookID } }
     private var bookChapters: [Chapter] {
@@ -56,7 +58,12 @@ struct ReaderView: View {
                 saveProgress()
                 recordSession()
             }
-            guard let book else { chapterText = ""; return }
+            guard let book else {
+                activeBookID = nil
+                chapterText = ""
+                return
+            }
+            activeBookID = book.id
             currentChapterIndex = min(currentProgress?.chapterIndex ?? 0, max(0, bookChapters.count - 1))
             currentPageIndex = max(0, (currentProgress?.characterOffset ?? 0) / 1000)
             chapterText = ""
@@ -66,9 +73,11 @@ struct ReaderView: View {
                 while !Task.isCancelled {
                     try? await Task.sleep(for: .seconds(60))
                     guard !Task.isCancelled else { break }
-                    saveProgress()
-                    recordSession()
-                    sessionStartedAt = .now
+                    if scenePhase == .active {
+                        saveProgress()
+                        recordSession()
+                        sessionStartedAt = .now
+                    }
                 }
             }
         }
@@ -239,7 +248,7 @@ struct ReaderView: View {
     }
 
     private var readerFont: Font {
-        .system(size: fontSize, weight: .regular, design: ReaderPreferencesView.selectedFontDesign)
+        .system(size: fontSize, weight: .regular, design: serifFont ? .serif : .default)
     }
 
     @MainActor
@@ -250,17 +259,18 @@ struct ReaderView: View {
         let safeOffsets = offsets.isEmpty ? [0] : offsets
         let index = min(currentChapterIndex, safeOffsets.count - 1)
         let encoding = TXTTextEncoding(rawValue: book.textEncoding) ?? .utf8
+        let relativePath = book.relativeFilePath
+        let savedOffset = currentProgress?.chapterIndex == index ? currentProgress?.characterOffset ?? 0 : 0
         do {
             let text = try await Task.detached(priority: .userInitiated) {
                 try BookTextService().loadChapter(
-                    relativePath: book.relativeFilePath,
+                    relativePath: relativePath,
                     chapterOffsets: safeOffsets,
                     chapterIndex: index,
                     encoding: encoding
                 )
             }.value
             chapterText = text
-            let savedOffset = currentProgress?.chapterIndex == index ? currentProgress?.characterOffset ?? 0 : 0
             if currentPageIndex == Int.max {
                 currentPageIndex = max(0, Self.splitIntoPages(text, limit: 1000).count - 1)
             } else {
@@ -290,7 +300,9 @@ struct ReaderView: View {
     }
 
     private func saveProgress() {
-        guard let book, !chapterText.isEmpty else { return }
+        guard let activeBookID,
+              let book = books.first(where: { $0.id == activeBookID }),
+              !chapterText.isEmpty else { return }
         let offset = pageOffsets[safe: currentPageIndex] ?? 0
         if let progress = progresses.first(where: { $0.bookID == book.id }) {
             progress.chapterIndex = currentChapterIndex
@@ -392,8 +404,6 @@ struct ReaderPreferencesView: View {
     @AppStorage("reader.theme") private var theme = "paper"
     @AppStorage("reader.pageMode") private var pageMode = "scroll"
     @AppStorage("reader.serifFont") private var serifFont = false
-
-    static var selectedFontDesign: Font.Design { UserDefaults.standard.bool(forKey: "reader.serifFont") ? .serif : .default }
 
     var body: some View {
         NavigationStack {

@@ -202,6 +202,7 @@ struct LibraryView: View {
     }
 
     private func deleteBook(_ book: Book) {
+        if selectedBook?.id == book.id { selectedBook = nil }
         for chapter in chapters where chapter.bookID == book.id { modelContext.delete(chapter) }
         for progress in progresses where progress.bookID == book.id { modelContext.delete(progress) }
         try? FileManager.default.removeItem(at: BookFileStore().fileURL(for: book.id))

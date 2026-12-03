@@ -29,8 +29,8 @@ struct ShelfSceneView: UIViewRepresentable {
 
     private func addWoodShelf(to anchor: AnchorEntity) {
         let wood = SimpleMaterial(color: UIColor(red: 0.36, green: 0.23, blue: 0.15, alpha: 1), isMetallic: false)
-        let back = ModelEntity(mesh: .generateBox(size: [1.8, 1.25, 0.07]), materials: [wood])
-        back.position = [0, 0.02, -0.24]
+        let back = ModelEntity(mesh: .generateBox(size: [1.8, 1.8, 0.07]), materials: [wood])
+        back.position = [0, 0.28, -0.24]
         anchor.addChild(back)
         for y: Float in [-0.48, 0.08, 0.64] {
             let shelf = ModelEntity(mesh: .generateBox(size: [1.9, 0.075, 0.46]), materials: [wood])
@@ -39,7 +39,7 @@ struct ShelfSceneView: UIViewRepresentable {
         }
     }
 
-    final class Coordinator: NSObject {
+    @MainActor final class Coordinator: NSObject {
         weak var view: ARView?
         var anchor: AnchorEntity?
         var onSelect: (UUID) -> Void
@@ -52,9 +52,9 @@ struct ShelfSceneView: UIViewRepresentable {
         func updateBooks(_ books: [Book]) {
             guard let anchor else { return }
             let incomingIDs = Set(books.map(\.id))
-            for (id, entity) in entities where !incomingIDs.contains(id) {
-                entity.removeFromParent()
-                entities[id] = nil
+            let removedIDs = entities.keys.filter { !incomingIDs.contains($0) }
+            for id in removedIDs {
+                entities.removeValue(forKey: id)?.removeFromParent()
                 frontCovers[id] = nil
                 coverPaths[id] = nil
             }
@@ -64,6 +64,7 @@ struct ShelfSceneView: UIViewRepresentable {
                     anchor.addChild(entity)
                     entities[book.id] = entity
                 }
+                entities[book.id]?.position = [Float(index % 12) * 0.145 - 0.8, Float(index / 12) * 0.56 - 0.2, 0.12]
                 let path = book.coverPath ?? ""
                 if coverPaths[book.id] != path {
                     coverPaths[book.id] = path

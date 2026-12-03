@@ -82,11 +82,10 @@ struct BackupRestoreView: View {
         guard let importURL else { return }
         isWorking = true
         defer { isWorking = false; self.importURL = nil }
-        let service = LocalBackupService()
         let staging = FileManager.default.temporaryDirectory.appendingPathComponent("Shelfly-Restore-\(UUID().uuidString)", isDirectory: true)
         do {
             let manifest = try await Task.detached(priority: .utility) {
-                try service.extractBackup(from: importURL, to: staging)
+                try LocalBackupService().extractBackup(from: importURL, to: staging)
             }.value
             try install(manifest: manifest, from: staging)
             show("恢复完成。书籍和阅读进度已载入。")

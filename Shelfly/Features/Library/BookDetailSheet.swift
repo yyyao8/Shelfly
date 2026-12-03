@@ -62,25 +62,37 @@ struct BookDetailSheet: View {
 }
 
 struct EditBookSheet: View {
-    @Bindable var book: Book
+    let book: Book
     @Environment(\.dismiss) private var dismiss
+    @State private var title = ""
     @State private var author = ""
+    @State private var category = ""
 
     var body: some View {
         NavigationStack {
             Form {
-                TextField("书名", text: $book.title)
+                TextField("书名", text: $title)
                 TextField("作者", text: $author)
-                TextField("分类", text: $book.category)
+                TextField("分类", text: $category)
             }
             .navigationTitle("编辑书籍")
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("取消") { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("保存") { book.author = author.isEmpty ? nil : author; dismiss() }
+                    Button("保存") {
+                        book.title = title.trimmingCharacters(in: .whitespacesAndNewlines)
+                        book.author = author.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? nil : author
+                        book.category = category.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? "未分类" : category.trimmingCharacters(in: .whitespacesAndNewlines)
+                        dismiss()
+                    }
+                    .disabled(title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                 }
             }
-            .onAppear { author = book.author ?? "" }
+            .onAppear {
+                title = book.title
+                author = book.author ?? ""
+                category = book.category
+            }
         }
     }
 }
